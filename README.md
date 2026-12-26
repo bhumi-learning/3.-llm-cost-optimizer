@@ -6,8 +6,8 @@ Meterline is an LLM cost-optimization tool for developers, founders, and enginee
 
 ## Project links
 
-- **Live application:** `ADD_LIVE_FRONTEND_URL_AFTER_DEPLOYMENT`
-- **Backend health endpoint:** `ADD_LIVE_BACKEND_URL/api/health`
+- **Live application:** `https://meterline-optimizer.onrender.com
+- **Backend health endpoint:** `https://three-llm-cost-optimizer.onrender.com/api/health
 - **GitHub repository:** https://github.com/bhumi-learning/3.-llm-cost-optimizer
 - **Demo video:** `ADD_DEMO_VIDEO_URL`
 
