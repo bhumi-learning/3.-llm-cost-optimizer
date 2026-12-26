@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "server": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
     "test": "vitest run"
   },
   "dependencies": {

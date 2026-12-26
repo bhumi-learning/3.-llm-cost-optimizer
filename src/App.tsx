@@ -7,6 +7,12 @@ import {
 import { pricingDatabase } from "./pricing";
 import { optimizeWorkload } from "./optimizationEngine";
 
+// Use the deployed API URL in production and localhost during local development.
+const API_BASE_URL = (
+  (import.meta as unknown as { env?: { VITE_API_BASE_URL?: string } }).env
+    ?.VITE_API_BASE_URL || "http://localhost:3001"
+).replace(/\/$/, "");
+
 type Workload = {
   id: number;
   name: string;
@@ -147,7 +153,7 @@ function App() {
       setIsLoadingPublicReport(true);
       setPublicReportError("");
       try {
-        const response = await fetch(`http://localhost:3001/api/reports/${encodeURIComponent(reportId)}`);
+        const response = await fetch(`${API_BASE_URL}/api/reports/${encodeURIComponent(reportId)}`);
         const data = await response.json();
         if (!response.ok) {
           throw new Error(data.error || "Unable to load this report.");
@@ -220,7 +226,7 @@ function App() {
 
     setIsParsing(true);
     try {
-      const response = await fetch("http://localhost:3001/api/parse-workload", {
+      const response = await fetch(`${API_BASE_URL}/api/parse-workload`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ description: aiDescription.trim() }),
@@ -427,7 +433,7 @@ function App() {
     };
 
     try {
-      const response = await fetch("http://localhost:3001/api/leads", {
+      const response = await fetch(`${API_BASE_URL}/api/leads`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
