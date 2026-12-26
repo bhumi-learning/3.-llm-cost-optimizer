@@ -10,7 +10,7 @@ import { optimizeWorkload } from "./optimizationEngine";
 // Use the deployed API URL in production and localhost during local development.
 const API_BASE_URL = (
   (import.meta as unknown as { env?: { VITE_API_BASE_URL?: string } }).env
-    ?.VITE_API_BASE_URL || "http://localhost:3001"
+    ?.VITE_API_BASE_URL ||"https://three-llm-cost-optimizer.onrender.com"
 ).replace(/\/$/, "");
 
 type Workload = {
