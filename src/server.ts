@@ -1,3 +1,4 @@
+
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -13,7 +14,6 @@ const PORT = Number(process.env.PORT) || 3001;
 const DAILY_BUDGET_USD = Number(process.env.DAILY_BUDGET_USD ?? 5);
 const MAX_COMPLETION_TOKENS = 500;
 const MAX_DESCRIPTION_LENGTH = 3000;
-
 const inputPrice = Number(process.env.OPENAI_INPUT_PRICE_PER_MILLION);
 const outputPrice = Number(process.env.OPENAI_OUTPUT_PRICE_PER_MILLION);
 
@@ -31,10 +31,11 @@ const supabase = createClient(supabaseUrl, supabaseSecretKey, {
   },
 });
 
-// Email is optional during local development. Keep the API available if it is not configured.
+// Email is optional during local development.
 const resendApiKey = process.env.RESEND_API_KEY;
 const resend = resendApiKey ? new Resend(resendApiKey) : null;
 const emailFrom = process.env.RESEND_FROM_EMAIL || "Meterline <onboarding@resend.dev>";
+
 const publicAppUrl = (
   process.env.PUBLIC_APP_URL ||
   process.env.CLIENT_ORIGIN ||
@@ -112,7 +113,10 @@ function estimateMaximumCost(description: string): number {
   return inputCost + outputCost;
 }
 
-async function sendReportEmail(to: string, reportUrl: string): Promise<boolean> {
+async function sendReportEmail(
+  to: string,
+  reportUrl: string
+): Promise<boolean> {
   if (!resend) {
     console.warn("Report email skipped: RESEND_API_KEY is not configured.");
     return false;
@@ -261,7 +265,7 @@ app.get("/api/reports/:reportId", async (req, res) => {
   }
 });
 
-// Parse workload using AI.
+// Parse workload using Gemini AI.
 app.post("/api/parse-workload", aiRateLimiter, async (req, res) => {
   const description = req.body?.description;
 
@@ -318,12 +322,16 @@ app.post("/api/parse-workload", aiRateLimiter, async (req, res) => {
   let reservationFinalized = false;
 
   try {
+    // Gemini API connection through OpenAI-compatible endpoint.
     const openai = new OpenAI({
       apiKey: process.env.OPENAI_API_KEY,
+      baseURL:
+        process.env.OPENAI_BASE_URL ||
+        "https://generativelanguage.googleapis.com/v1beta/openai/",
     });
 
     const completion = await openai.chat.completions.create({
-      model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+      model: process.env.OPENAI_MODEL || "gemini-3.8-flash",
       max_completion_tokens: MAX_COMPLETION_TOKENS,
       response_format: { type: "json_object" },
       messages: [
@@ -331,7 +339,6 @@ app.post("/api/parse-workload", aiRateLimiter, async (req, res) => {
           role: "system",
           content: `
 You extract LLM workload information from a user description.
-
 Return a JSON object with exactly these fields:
 {
   "name": "string",
@@ -340,7 +347,6 @@ Return a JSON object with exactly these fields:
   "inputTokens": number,
   "outputTokens": number
 }
-
 Rules:
 - Use only information supported by the user's description.
 - If a numeric value is missing, use 0.
@@ -450,5 +456,9 @@ app.use(
 app.listen(PORT, () => {
   console.log(`Meterline backend running at http://localhost:${PORT}`);
   console.log("Supabase client initialized.");
-  console.log(resend ? "Resend email client initialized." : "Resend email is not configured.");
+  console.log(
+    resend
+      ? "Resend email client initialized."
+      : "Resend email is not configured."
+  );
 });
