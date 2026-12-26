@@ -1,6 +1,6 @@
 # Meterline — LLM Cost Optimizer
 
-> **Deployment status:** In progress. Replace the live URL and demo-video placeholders before final submission.
+> **Deployment status:** Live on Render. Frontend, backend, manual cost optimization, report saving, and public report sharing have been deployed and tested.
 
 Meterline is an LLM cost-optimization tool for developers, founders, and engineering teams that want to understand and reduce their model API spend. It lets users describe one or more workloads, estimate current and optimized costs, compare model options, and save a report through an email-based lead form.
 
